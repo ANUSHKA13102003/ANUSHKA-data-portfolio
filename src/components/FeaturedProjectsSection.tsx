@@ -173,6 +173,8 @@ export function FeaturedProjectsSection() {
                       <img
                         src={project.primaryScreenshot.src}
                         alt={project.primaryScreenshot.alt}
+                        loading="lazy"
+                        decoding="async"
                         className="aspect-[16/10] w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
                       />
                     </Link>

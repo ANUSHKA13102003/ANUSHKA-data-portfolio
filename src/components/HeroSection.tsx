@@ -174,6 +174,10 @@ export function HeroSection() {
             <img
               src={PROFILE.portraitUrl}
               alt="Portrait of Anushka, Data Analyst based in Greater Noida, India"
+              width={1254}
+              height={1254}
+              fetchPriority="high"
+              decoding="async"
               className="aspect-[4/4.05] w-full object-cover object-top"
             />
 

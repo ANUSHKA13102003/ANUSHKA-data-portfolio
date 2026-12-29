@@ -28,12 +28,14 @@ export function ScreenshotGallery({ screenshots }: { screenshots: ProjectScreens
         <button
           type="button"
           onClick={() => setLightbox(true)}
-          aria-label={`Enlarge screenshot: ${active.alt}`}
+          aria-label={`Expand screenshot: ${active.alt}`}
           className="relative block w-full overflow-hidden text-left"
         >
           <img
             src={active.src}
             alt={active.alt}
+            loading="lazy"
+            decoding="async"
             className="max-h-[540px] w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.015]"
           />
           <span className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-ink/80 px-3 py-1.5 font-display text-[11px] font-medium text-ivory backdrop-blur-sm transition-colors group-hover:bg-cobalt">

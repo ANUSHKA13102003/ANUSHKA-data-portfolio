@@ -104,7 +104,7 @@ export function Header() {
           <a
             href={PROFILE.resumeUrl}
             download="Anushka_Data_Analyst_Resume.pdf"
-            aria-label="Download resume"
+            aria-label="Download CV"
             className="inline-flex items-center gap-1.5 rounded-full bg-ink px-3.5 py-2 font-display text-[11px] font-semibold uppercase tracking-wider text-ivory"
           >
             <span>CV</span>

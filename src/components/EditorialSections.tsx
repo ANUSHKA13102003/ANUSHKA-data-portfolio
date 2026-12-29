@@ -64,46 +64,46 @@ export function AboutSection() {
                 </span>
               </div>
 
-              <dl className="mt-5 space-y-5">
+              <div className="mt-5 space-y-5">
                 <div className="flex items-start gap-3.5">
                   <GraduationCap className="mt-0.5 h-5 w-5 shrink-0 text-cobalt" />
                   <div>
-                    <dt className="font-mono text-[10px] uppercase tracking-wider text-ink-soft">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-ink-soft">
                       Degree
-                    </dt>
-                    <dd className="mt-0.5 font-display text-sm font-semibold text-ink">
+                    </p>
+                    <p className="mt-0.5 font-display text-sm font-semibold text-ink">
                       {PROFILE.education.degree}
-                    </dd>
-                    <dd className="text-xs text-ink-muted">{PROFILE.education.institution}</dd>
+                    </p>
+                    <p className="text-xs text-ink-muted">{PROFILE.education.institution}</p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3.5">
                   <Award className="mt-0.5 h-5 w-5 shrink-0 text-amber-deep" />
                   <div>
-                    <dt className="font-mono text-[10px] uppercase tracking-wider text-ink-soft">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-ink-soft">
                       Academic Standing
-                    </dt>
-                    <dd className="mt-0.5 font-display text-sm font-semibold tabular-nums text-ink">
+                    </p>
+                    <p className="mt-0.5 font-display text-sm font-semibold tabular-nums text-ink">
                       {PROFILE.education.score}
-                    </dd>
-                    <dd className="text-xs text-ink-muted">{PROFILE.education.period}</dd>
+                    </p>
+                    <p className="text-xs text-ink-muted">{PROFILE.education.period}</p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3.5">
                   <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-teal-deep" />
                   <div>
-                    <dt className="font-mono text-[10px] uppercase tracking-wider text-ink-soft">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-ink-soft">
                       Location
-                    </dt>
-                    <dd className="mt-0.5 font-display text-sm font-semibold text-ink">
+                    </p>
+                    <p className="mt-0.5 font-display text-sm font-semibold text-ink">
                       {PROFILE.location}
-                    </dd>
-                    <dd className="text-xs text-ink-muted">Open to remote & on-site roles in India</dd>
+                    </p>
+                    <p className="text-xs text-ink-muted">Open to remote & on-site roles in India</p>
                   </div>
                 </div>
-              </dl>
+              </div>
 
               <div className="mt-6 rounded-xl border border-line bg-paper p-4">
                 <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-soft">
@@ -309,6 +309,8 @@ export function AdditionalProjectsSection() {
                     <img
                       src={project.screenshot}
                       alt={project.screenshotAlt ?? project.title}
+                      loading="lazy"
+                      decoding="async"
                       className="aspect-[16/8.5] w-full object-cover object-top"
                     />
                   </div>
