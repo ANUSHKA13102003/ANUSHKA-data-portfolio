@@ -21,9 +21,9 @@ export const PROFILE = {
     headlineStart: "I check the number before you",
     headlineItalic: "trust it.",
     supportingHeadline:
-      "Data Analyst focused on business intelligence, SQL, Python and analytical problem-solving.",
+      "Data Analyst who investigates business problems, validates data and turns complex datasets into reliable insights using SQL, Python and Power BI.",
     description:
-      "I investigate business problems, validate data and turn complex datasets into reliable insights using SQL, Python and Power BI.",
+      "Entry-level Data Analyst · Business Intelligence · Greater Noida, India",
   },
   about: {
     headline: "Curious about the numbers. Focused on the decisions behind them.",

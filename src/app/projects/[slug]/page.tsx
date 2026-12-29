@@ -163,6 +163,15 @@ export default async function CaseStudyPage({
             </div>
           )}
 
+          {/* Concrete data validation check */}
+          <div className="flex items-start gap-3 rounded-2xl border border-teal/40 bg-teal/[0.08] p-5">
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-teal-deep" />
+            <p className="text-sm leading-relaxed text-ink">
+              <span className="font-display font-bold text-teal-deep">Data check · </span>
+              {project.dataCheck}
+            </p>
+          </div>
+
           {/* Screenshot Gallery */}
           <section aria-label="Verified project screenshots">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-2">

@@ -42,6 +42,7 @@ export interface CaseStudy {
   keyFindingLabel: string;
   keyFindingValue: string;
   keyFindingDetail: string;
+  dataCheck: string;
   stack: string[];
   dataset: {
     source: string;

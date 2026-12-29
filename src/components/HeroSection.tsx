@@ -29,11 +29,11 @@ export function HeroSection() {
         className="pointer-events-none absolute -left-24 bottom-0 h-64 w-64 rounded-full border border-teal/20"
       />
 
-      <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 pb-16 pt-10 sm:px-8 sm:pb-20 sm:pt-14 lg:grid-cols-12 lg:gap-10 lg:px-10 lg:pb-24 lg:pt-16">
+      <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-5 pb-12 pt-8 sm:px-8 sm:pb-14 sm:pt-10 lg:grid-cols-12 lg:gap-10 lg:px-10 lg:pb-10 lg:pt-8">
         {/* Left Editorial Column */}
         <div className="lg:col-span-7">
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-wrap items-center gap-3"
@@ -49,10 +49,10 @@ export function HeroSection() {
           </motion.div>
 
           <motion.h1
-            initial={{ opacity: 0, y: 16 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-6 font-serif text-[2.5rem] font-semibold leading-[1.08] tracking-[-0.02em] text-ink sm:text-5xl lg:text-[4.1rem]"
+            className="mt-4 font-serif text-[2.3rem] font-semibold leading-[1.06] tracking-[-0.02em] text-ink sm:text-[2.9rem] lg:text-[3.5rem]"
           >
             {PROFILE.hero.headlineStart}{" "}
             <span className="relative inline-block italic text-cobalt">
@@ -74,29 +74,29 @@ export function HeroSection() {
           </motion.h1>
 
           <motion.p
-            initial={{ opacity: 0, y: 14 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-6 max-w-xl font-display text-base font-medium leading-relaxed text-ink sm:text-lg"
+            className="mt-5 max-w-xl font-display text-base font-medium leading-relaxed text-ink sm:text-[1.05rem]"
           >
             {PROFILE.hero.supportingHeadline}
           </motion.p>
 
           <motion.p
-            initial={{ opacity: 0, y: 14 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-3 max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base"
+            className="mt-2 max-w-xl text-sm leading-relaxed text-ink-muted"
           >
             {PROFILE.hero.description}
           </motion.p>
 
           {/* CTAs */}
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-8 flex flex-col gap-3.5 sm:flex-row sm:items-center"
+            className="mt-6 flex flex-col gap-3.5 sm:flex-row sm:items-center"
           >
             <Link
               href="#work"
@@ -117,10 +117,10 @@ export function HeroSection() {
 
           {/* Socials + Location */}
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={false}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.36 }}
-            className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-5 text-sm text-ink-muted"
+            className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-4 text-sm text-ink-muted"
           >
             <a
               href={PROFILE.links.linkedin}
@@ -158,7 +158,7 @@ export function HeroSection() {
 
         {/* Right Portrait Column */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.97 }}
+          initial={false}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.65, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
           className="relative mx-auto w-full max-w-[420px] lg:col-span-5 lg:max-w-none"
@@ -174,7 +174,7 @@ export function HeroSection() {
             <img
               src={PROFILE.portraitUrl}
               alt="Portrait of Anushka, Data Analyst based in Greater Noida, India"
-              className="aspect-[4/4.35] w-full object-cover object-top"
+              className="aspect-[4/4.05] w-full object-cover object-top"
             />
 
             {/* Subtle bottom gradient for caption legibility */}

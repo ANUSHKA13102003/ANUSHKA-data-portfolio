@@ -17,6 +17,8 @@ export const FEATURED_CASE_STUDIES: CaseStudy[] = [
     keyFindingValue: "360.56% → 1.98%",
     keyFindingDetail:
       "Flagged a 23.16% FY25 operating cash flow decline despite +1.98% revenue growth, and resolved an unfiltered KPI card error.",
+    dataCheck:
+      "Reconciliation check: FY25 revenue growth recomputed independently in PostgreSQL, Python and DAX — all three return 1.98%, while the unfiltered 360.56% card summed five years over a one-year denominator.",
     stack: ["PostgreSQL", "Python", "Excel", "Power BI", "DAX", "pytest"],
     dataset: {
       source: "Hindustan Unilever Limited (HUL) Integrated Annual Reports",
@@ -202,6 +204,8 @@ FROM cash_base;`,
     keyFindingValue: "2.57 vs 4.29 ★",
     keyFindingDetail:
       "Late orders score 1.72 stars lower than on-time orders (p < 0.0001). Pre-aggregation prevented inflated revenue from join fan-out.",
+    dataCheck:
+      "Reconciliation check: 18/18 KPIs match exactly (max diff 0.0) across SQL, Python, Excel, Streamlit and Power BI; delivered order value R$15,422,461.77 agrees in all layers after order-grain pre-aggregation.",
     stack: ["DuckDB", "MySQL", "SQL", "Python", "SciPy", "Power BI", "Streamlit"],
     dataset: {
       source: "Olist Brazilian E-Commerce (Kaggle)",
@@ -391,6 +395,8 @@ WHERE o.order_status = 'delivered';`,
     keyFindingValue: "3.65% → 2.43%",
     keyFindingDetail:
       "Isolated 2 bulk orders (£245.7K combined) reversed within 12–16 minutes. Shortlisted 80 recurring products and 831 At-Risk customers.",
+    dataCheck:
+      "Self-join check: matched the two bulk sale invoices to their cancellation credit notes (12 and 16 minutes later) so the headline 3.65% stays intact and the outlier-adjusted 2.43% is shown beside it.",
     stack: ["SQL", "SQLite", "Python", "Plotly", "GitHub Pages"],
     dataset: {
       source: "UCI Machine Learning Repository — Online Retail II",
@@ -551,7 +557,7 @@ ORDER BY amount_gbp DESC;`,
     domain: "Applied AI · Document Intelligence",
     title: "AI Citizen Assistant — Bilingual Scheme Finder & Document Intelligence",
     shortTitle: "AI Citizen Assistant",
-    roleLabel: "Applied AI Prototype · Verified Live App",
+    roleLabel: "Team Capstone · Document Intelligence Prototype",
     accent: "amber",
     tagline:
       "A free bilingual (English / हिन्दी) web assistant matching citizens to 35 HTTP-verified welfare schemes, extracting details from PDFs/scans with page citations, and answering with grounded fallback.",
@@ -561,12 +567,15 @@ ORDER BY amount_gbp DESC;`,
     keyFindingValue: "35 Verified Schemes",
     keyFindingDetail:
       "23/23 official .gov.in portal links HTTP 200, 27 passing pytest tests, and 40/40 live + verified-data chat grounding checks.",
+    dataCheck:
+      "Grounding check: 27/27 pytest tests pass, 23/23 official links return HTTP 200, and the 40-question evaluation scores 40/40 both with Gemini live and with the verified-data fallback.",
     stack: [
       "Python",
       "Flask",
+      "ChromaDB",
+      "all-MiniLM-L6-v2",
+      "BM25 + RRF",
       "Gemini Flash",
-      "BM25",
-      "Embeddings",
       "PyMuPDF / OCR",
       "Playwright",
     ],
@@ -579,7 +588,7 @@ ORDER BY amount_gbp DESC;`,
     repoUrl: "https://github.com/ANUSHKA13102003/ai-citizen-assistant",
     liveUrl: "https://ai-citizen-assistant-7wzg.onrender.com",
     individualContributionNote:
-      "Evidence Audit Note: Your current live GitHub repository (`ai-citizen-assistant`) shows the upgraded Flask + deterministic rules + OCR + PII redaction + `rank-bm25` + Gemini Flash/embeddings architecture (35 verified schemes), evolving beyond an earlier ChromaDB / `all-MiniLM-L6-v2` / 10-scheme RAG prototype. If this started as a team capstone, please confirm individual contribution details if you want specific team credits listed.",
+      "Team capstone disclosure — built with teammates: this case study describes the team's delivered application end-to-end (rules engine, OCR document checker, grounded assistant, evaluation suite). The public repository does not itemise a per-member split of work, so no individual credit is claimed for parts built by teammates.",
     primaryScreenshot: {
       src: "/images/projects/citizen-landing.png",
       alt: "AI Citizen Assistant bilingual landing interface",
@@ -645,7 +654,9 @@ ORDER BY amount_gbp DESC;`,
         "Encoded 35 Central and Uttar Pradesh welfare schemes into a deterministic rules engine with a 'Check your answers' review step and direct verified `.gov.in` links.",
         "Built a PDF and phone-photo extraction pipeline using pypdf, pdfplumber, PyMuPDF, and pytesseract (English/Hindi) returning page citations and missing-document PDF checklists (reportlab).",
         "Added a PII redactor stripping 12-digit Aadhaar-like numbers, PAN, bank accounts, phones, and emails before any text reaches Gemini Flash.",
-        "Implemented hybrid retrieval (`rank-bm25` + Gemini embeddings) with automatic failover to a deterministic verified-data explainer so visitors never hit quota or API-key errors.",
+        "Chunked each extracted page with RecursiveCharacterTextSplitter (1,200-character chunks, 150-character overlap) and stored filename, page, OCR and table metadata alongside every chunk.",
+        "Embedded chunks with all-MiniLM-L6-v2 into a per-session in-memory ChromaDB collection (cosine space), then retrieved with hybrid BM25 + vector search fused by Reciprocal Rank Fusion.",
+        "Added automatic failover to a deterministic verified-data explainer so visitors never hit quota or API-key errors.",
         "Verified reliability with 27 pytest tests (unit, auto-fill, chaos resilience, Playwright E2E) and a 40-question grounding evaluation suite.",
       ],
       result: [
@@ -679,7 +690,7 @@ ORDER BY amount_gbp DESC;`,
       {
         step: "04",
         label: "Hybrid Retrieval",
-        detail: "BM25 keyword ranking + embeddings over verified scheme records with citations.",
+        detail: "BM25 + ChromaDB vector search fused with RRF; results carry filename and page citations.",
       },
       {
         step: "05",
@@ -688,22 +699,27 @@ ORDER BY amount_gbp DESC;`,
       },
     ],
     technicalDeepDive: {
-      title: "Why Deterministic Rules + Grounded Retrieval Beat Raw Chatbots",
+      title: "RAG, explained: chunking, embeddings, ChromaDB & hybrid retrieval",
       points: [
         {
-          heading: "Repository Audit Note (Evolution from Prototype)",
+          heading: "1 · Extraction, redaction, chunking",
           detail:
-            "Earlier project drafts used session-based ChromaDB with ~500-character chunking, all-MiniLM-L6-v2 embeddings, and 10 indexed schemes. The current live repository replaced heavy local vector overhead with lightweight rank-bm25 + Gemini embeddings + deterministic rules to fit comfortably in 259.5 MB RSS on Render.",
+            "Uploaded PDFs and photos are read page by page (PyMuPDF, pdfplumber, Tesseract) and PII is redacted. Each page is split with RecursiveCharacterTextSplitter into overlapping 1,200-character chunks (150-character overlap) so a sentence is never cut off between chunks.",
         },
         {
-          heading: "Why Chunking & Metadata Matter",
+          heading: "2 · Embeddings & ChromaDB",
           detail:
-            "Page-aware extraction preserves filename and page-number metadata so auto-filled marks, income, or scheme rules link back to the exact source page rather than acting as unverified answers.",
+            "Every chunk is embedded with all-MiniLM-L6-v2 and stored in a per-session in-memory ChromaDB collection (cosine space). Nothing is written to disk — the collection is deleted when the session ends or the user clicks 'Clear my data'.",
         },
         {
-          heading: "Zero-Storage Privacy Pattern",
+          heading: "3 · Metadata keeps answers traceable",
           detail:
-            "Uploaded PDFs stay exclusively in ephemeral session memory and clear automatically when the session ends or when the user clicks 'Clear my data'.",
+            "Each chunk carries filename, page, OCR flag, table flag and chunk_index. Retrieved answers cite the file and page they came from, so an auto-filled mark or income figure points back to the exact source page instead of being an unverified claim.",
+        },
+        {
+          heading: "4 · Hybrid retrieval & grounded generation",
+          detail:
+            "Queries run against both BM25 keyword search and vector similarity; Reciprocal Rank Fusion merges the two rankings (with an optional cross-encoder rerank) before Gemini Flash drafts the answer. If Gemini is unavailable, a deterministic verified-data engine answers from the 35 scheme records.",
         },
       ],
     },
@@ -711,7 +727,7 @@ ORDER BY amount_gbp DESC;`,
       "Prototype only — no official government integration, API endorsement, or legal eligibility guarantee.",
       "Currently covers 35 Central and Uttar Pradesh schemes; other states remain on the roadmap.",
       "Live Render free-tier demo may take ~30–60 seconds to wake after inactivity.",
-      "Please confirm exact individual vs. team responsibilities if presenting this as a group capstone.",
+      "Team capstone: the public repository documents the shared application, not an itemised per-member contribution split.",
     ],
     recruiterTakeaways: [
       "Practical applied AI focused on verification, grounding & PII safety",
@@ -743,6 +759,8 @@ export const HOSPITAL_CASE_STUDY: CaseStudy = {
   keyFindingValue: "37.9% (1.89x lift)",
   keyFindingDetail:
     "HistGradientBoosting reached 0.6644 ROC-AUC on untouched patient-grouped test data. Educational prototype — NOT clinically validated.",
+  dataCheck:
+    "Leakage check: GroupShuffleSplit by patient_nbr gives zero patient overlap across the 63,807 / 15,734 / 19,802 splits, after excluding 2,423 death or hospice discharges.",
   stack: [
     "DuckDB",
     "SQL",
@@ -905,17 +923,6 @@ export const ADDITIONAL_PROJECTS: AdditionalProject[] = [
     screenshot: "/images/projects/shopper-funnel.png",
     screenshotAlt: "Shopper Journey Analytics storefront funnel chart",
     accent: "coral",
-  },
-  {
-    title: "Credit Card Revenue & Customer Analytics",
-    domain: "BFSI · Power BI & SQL",
-    summary:
-      "Interactive two-area Power BI and SQL dashboard analyzing card category revenue, week-over-week trends, customer demographics, activation rates, and delinquency risk.",
-    metrics: ["Power Query + DAX", "6 SQL KPI queries", "2 executive PDF reports"],
-    stack: ["Power BI", "DAX", "Power Query", "SQL"],
-    repoUrl: "https://github.com/ANUSHKA13102003/credit-card-revenue-customer-analytics",
-    note: "Guided tutorial dataset · Refreshed with custom SQL queries",
-    accent: "amber",
   },
 ];
 

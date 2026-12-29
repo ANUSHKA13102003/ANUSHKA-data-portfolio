@@ -9,8 +9,8 @@ export function ProofMetricsBand() {
       aria-label="Verified analytical proof metrics"
       className="border-b border-line bg-ink text-ivory editorial-grid-dark"
     >
-      <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-14 lg:px-10">
-        <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-12 lg:px-10">
+        <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-amber">
               Evidence Snapshot
@@ -24,7 +24,7 @@ export function ProofMetricsBand() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-8 border-t border-ivory/15 pt-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-ivory/15">
+        <div className="grid grid-cols-1 gap-8 border-t border-ivory/15 pt-6 md:grid-cols-3 md:gap-0 md:divide-x md:divide-ivory/15">
           {PROFILE.proofMetrics.map((metric, idx) => {
             const isDiscrepancy = Boolean(metric.correctedValue);
             return (

@@ -231,10 +231,11 @@ export const KNOWLEDGE_BASE: KnowledgeEntry[] = [
     ],
     synonyms: ["sahayak", "government", "retrieval", "chunking", "privacy", "hallucination"],
     answer:
-      "AI Citizen Assistant is a live bilingual (English / हिन्दी / Hinglish) Flask web app helping Indian citizens check welfare-scheme eligibility and inspect uploaded PDFs or phone photos with page citations.",
+      "AI Citizen Assistant is a team capstone: a live bilingual (English / हिन्दी / Hinglish) Flask web app helping Indian citizens check welfare-scheme eligibility and inspect uploaded PDFs or phone photos with page citations.",
     bullets: [
-      "Current verified repo stack: 35 HTTP-verified Central & Uttar Pradesh schemes in a deterministic rules engine, PDF/OCR extraction (pypdf, pdfplumber, PyMuPDF, pytesseract), PII redaction, and rank-bm25 + Gemini Flash/embeddings with automatic verified-data fallback.",
-      "Audit transparency: earlier drafts used ChromaDB + all-MiniLM-L6-v2 over 10 schemes; the live repo evolved to fit cleanly inside 259.5 MB peak RSS on Render's free tier.",
+      "RAG pipeline: uploaded pages are PII-redacted, split into 1,200-character chunks (150 overlap) carrying filename/page metadata, embedded with all-MiniLM-L6-v2 into an in-memory ChromaDB collection, then retrieved with hybrid BM25 + vector search fused by RRF before Gemini Flash answers.",
+      "Deterministic layer: 35 HTTP-verified Central & Uttar Pradesh schemes in a rules engine, plus OCR extraction (PyMuPDF, pdfplumber, pytesseract) and automatic verified-data fallback when Gemini is unavailable.",
+      "Team disclosure: built as a team capstone; the repository documents the shared application rather than a per-member split.",
       "Verified quality: 27/27 pytest tests passed, 23/23 official .gov.in links HTTP 200, and 40/40 grounded eval checks in both live and fallback modes.",
     ],
     links: [
