@@ -1,0 +1,351 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  ArrowUpRight,
+  MessageSquareText,
+  RotateCcw,
+  Send,
+  Sparkles,
+  X,
+} from "lucide-react";
+import {
+  AssistantResponse,
+  DEFAULT_SUGGESTED_QUESTIONS,
+  queryKnowledgeBase,
+} from "@/data/knowledgeBase";
+import { ALL_CASE_STUDIES } from "@/data/projects";
+
+interface ChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  text: string;
+  bullets?: string[];
+  links?: AssistantResponse["links"];
+  followUps?: string[];
+}
+
+const INITIAL_MESSAGE: ChatMessage = {
+  id: "welcome",
+  role: "assistant",
+  text: "Hi, I'm Ask Anushka — a deterministic portfolio guide backed strictly by verified project repos and resume evidence. Ask about any case study, SQL join, DAX bug, or target role.",
+  followUps: DEFAULT_SUGGESTED_QUESTIONS.slice(0, 4),
+};
+
+export function AskAnushka() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [input, setInput] = useState("");
+  const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
+  const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const currentProjectSlug = pathname?.startsWith("/projects/")
+    ? pathname.split("/projects/")[1]?.split("/")[0]
+    : undefined;
+  const currentProject = currentProjectSlug
+    ? ALL_CASE_STUDIES.find((p) => p.slug === currentProjectSlug)
+    : undefined;
+
+  const suggestedPrompts = currentProject?.suggestedQuestions
+    ? [
+        ...currentProject.suggestedQuestions,
+        ...DEFAULT_SUGGESTED_QUESTIONS.filter(
+          (q) => !currentProject.suggestedQuestions.includes(q)
+        ).slice(0, 3),
+      ]
+    : DEFAULT_SUGGESTED_QUESTIONS;
+
+  useEffect(() => {
+    const handleCustomOpen = (event: Event) => {
+      const custom = event as CustomEvent<{ question?: string }>;
+      setOpen(true);
+      if (custom.detail?.question) {
+        submitQuestion(custom.detail.question);
+      }
+    };
+    window.addEventListener("open-ask-anushka", handleCustomOpen);
+    return () => window.removeEventListener("open-ask-anushka", handleCustomOpen);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentProjectSlug]);
+
+  useEffect(() => {
+    if (open) {
+      setTimeout(() => inputRef.current?.focus(), 180);
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (open) {
+      endRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [messages, open]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && open) setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
+  const submitQuestion = (questionText: string) => {
+    const trimmed = questionText.trim();
+    if (!trimmed) return;
+    const response = queryKnowledgeBase(trimmed, currentProjectSlug);
+    const userMsg: ChatMessage = {
+      id: `u-${Date.now()}-${Math.random()}`,
+      role: "user",
+      text: trimmed,
+    };
+    const botMsg: ChatMessage = {
+      id: `a-${Date.now()}-${Math.random()}`,
+      role: "assistant",
+      text: response.answer,
+      bullets: response.bullets,
+      links: response.links,
+      followUps: response.followUps,
+    };
+    setMessages((prev) => [...prev, userMsg, botMsg]);
+    setInput("");
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    submitQuestion(input);
+  };
+
+  const handleClear = () => {
+    setMessages([INITIAL_MESSAGE]);
+    setInput("");
+  };
+
+  return (
+    <>
+      {/* Floating launcher */}
+      <AnimatePresence>
+        {!open && (
+          <motion.button
+            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.95 }}
+            transition={{ duration: 0.22 }}
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-label="Open Ask Anushka portfolio assistant"
+            className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 rounded-full border border-ink/15 bg-ink px-4 py-3 text-ivory shadow-editorial transition-colors hover:bg-cobalt sm:bottom-6 sm:right-6"
+          >
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-cobalt text-white">
+              <MessageSquareText className="h-3.5 w-3.5" />
+            </span>
+            <span className="font-display text-xs font-semibold uppercase tracking-[0.08em]">
+              Ask Anushka
+            </span>
+          </motion.button>
+        )}
+      </AnimatePresence>
+
+      {/* Drawer / Panel */}
+      <AnimatePresence>
+        {open && (
+          <>
+            {/* Mobile backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setOpen(false)}
+              className="fixed inset-0 z-40 bg-ink/35 backdrop-blur-[2px] sm:hidden"
+              aria-hidden="true"
+            />
+            <motion.aside
+              role="dialog"
+              aria-modal="true"
+              aria-label="Ask Anushka portfolio knowledge assistant"
+              initial={{ opacity: 0, y: 24, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 18, scale: 0.97 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="fixed bottom-0 right-0 z-50 flex h-[86vh] w-full flex-col overflow-hidden rounded-t-2xl border border-line-strong bg-paper shadow-2xl sm:bottom-6 sm:right-6 sm:h-[600px] sm:max-h-[82vh] sm:w-[410px] sm:rounded-2xl"
+            >
+              {/* Header */}
+              <div className="flex items-start justify-between border-b border-line bg-ink px-5 py-4 text-ivory">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="h-4 w-4 text-amber" />
+                    <h2 className="font-display text-sm font-bold uppercase tracking-[0.1em]">
+                      Ask Anushka
+                    </h2>
+                  </div>
+                  <p className="mt-1 text-[11px] leading-snug text-ivory/70">
+                    Deterministic client-side assistant · No API key or LLM guesses
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleClear}
+                    aria-label="Clear conversation"
+                    title="Clear chat"
+                    className="flex h-8 w-8 items-center justify-center rounded-full border border-ivory/15 text-ivory/75 transition-colors hover:border-ivory hover:text-white"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setOpen(false)}
+                    aria-label="Close Ask Anushka assistant"
+                    className="flex h-8 w-8 items-center justify-center rounded-full border border-ivory/15 text-ivory/75 transition-colors hover:border-ivory hover:text-white"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Quick chips strip */}
+              <div className="flex gap-1.5 overflow-x-auto border-b border-line bg-ivory px-4 py-2.5">
+                {suggestedPrompts.slice(0, 6).map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => submitQuestion(q)}
+                    className="shrink-0 rounded-full border border-line-strong bg-paper px-3 py-1 font-sans text-[11px] font-medium text-ink transition-colors hover:border-cobalt hover:text-cobalt"
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
+
+              {/* Messages */}
+              <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
+                {messages.map((msg) => (
+                  <div
+                    key={msg.id}
+                    className={`flex flex-col ${
+                      msg.role === "user" ? "items-end" : "items-start"
+                    }`}
+                  >
+                    <div
+                      className={`max-w-[90%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                        msg.role === "user"
+                          ? "rounded-br-sm bg-cobalt text-white"
+                          : "rounded-bl-sm border border-line bg-ivory text-ink"
+                      }`}
+                    >
+                      <p>{msg.text}</p>
+                      {msg.bullets && msg.bullets.length > 0 && (
+                        <ul className="mt-2.5 space-y-1.5 border-t border-line pt-2.5 text-[13px] text-ink-muted">
+                          {msg.bullets.map((b, i) => (
+                            <li key={i} className="flex gap-2">
+                              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cobalt" />
+                              <span>{b}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {msg.links && msg.links.length > 0 && (
+                        <div className="mt-3 flex flex-wrap gap-1.5 border-t border-line pt-2.5">
+                          {msg.links.map((link) =>
+                            link.external ? (
+                              <a
+                                key={link.href}
+                                href={link.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 rounded-full border border-cobalt/30 bg-cobalt/[0.06] px-2.5 py-1 text-[11px] font-semibold text-cobalt transition-colors hover:bg-cobalt hover:text-white"
+                              >
+                                <span>{link.label}</span>
+                                <ArrowUpRight className="h-3 w-3" />
+                              </a>
+                            ) : (
+                              <Link
+                                key={link.href}
+                                href={link.href}
+                                onClick={() => setOpen(false)}
+                                className="inline-flex items-center gap-1 rounded-full border border-ink/20 bg-paper px-2.5 py-1 text-[11px] font-semibold text-ink transition-colors hover:border-cobalt hover:text-cobalt"
+                              >
+                                <span>{link.label}</span>
+                                <ArrowUpRight className="h-3 w-3" />
+                              </Link>
+                            )
+                          )}
+                        </div>
+                      )}
+                    </div>
+                    {msg.role === "assistant" &&
+                      msg.followUps &&
+                      msg.followUps.length > 0 &&
+                      msg.id === messages[messages.length - 1]?.id && (
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {msg.followUps.map((f) => (
+                            <button
+                              key={f}
+                              type="button"
+                              onClick={() => submitQuestion(f)}
+                              className="rounded-full border border-line-strong bg-paper px-2.5 py-1 text-[11px] text-ink-muted transition-colors hover:border-cobalt hover:text-cobalt"
+                            >
+                              {f}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                  </div>
+                ))}
+                <div ref={endRef} />
+              </div>
+
+              {/* Input */}
+              <form
+                onSubmit={handleSubmit}
+                className="flex items-center gap-2 border-t border-line bg-paper px-3.5 py-3"
+              >
+                <input
+                  ref={inputRef}
+                  type="text"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder="Ask about Finance360, SQL, DAX, roles..."
+                  aria-label="Ask a question about Anushka's portfolio"
+                  className="flex-1 rounded-full border border-line-strong bg-ivory px-4 py-2 text-sm text-ink placeholder:text-ink-soft focus:border-cobalt focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  aria-label="Send question"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-ivory transition-colors hover:bg-cobalt"
+                >
+                  <Send className="h-4 w-4" />
+                </button>
+              </form>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
+
+export function AskProjectButton({
+  question,
+  label = "Ask Anushka about this project",
+}: {
+  question: string;
+  label?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        window.dispatchEvent(
+          new CustomEvent("open-ask-anushka", { detail: { question } })
+        );
+      }}
+      className="inline-flex items-center gap-2 rounded-full border border-cobalt/30 bg-cobalt/[0.06] px-4 py-2 font-display text-xs font-semibold text-cobalt transition-colors hover:bg-cobalt hover:text-white"
+    >
+      <MessageSquareText className="h-3.5 w-3.5" />
+      <span>{label}</span>
+    </button>
+  );
+}
